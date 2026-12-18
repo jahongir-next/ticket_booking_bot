@@ -1,0 +1,16 @@
+[Unit]
+Description=Ticket order web panel
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+WorkingDirectory=/home/user01/Projects/Python/ticket_order
+ExecStart=/home/user01/Projects/Python/ticket_order/.venv/bin/python web.py
+Environment=PORT=8765 PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=graphical-session.target

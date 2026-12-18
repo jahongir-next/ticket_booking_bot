@@ -1,0 +1,19 @@
+# Maxfiy sozlamalar
+.env
+config.yaml
+
+# Brauzer profili (sessiya cookie'lari!)
+chrome-profile/
+
+# Ish natijalari
+logs/
+screenshots/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Yo'llovchi shaxsiy ma'lumotlari (pasport!)
+passenger.json
+eticket_session.json

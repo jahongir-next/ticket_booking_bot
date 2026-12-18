@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilet kuzatuvchi</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #fff; --ink: #1d2939; --muted: #667085; --line: #e4e7ec;
+    --brand: #01a98f; --brand-ink: #fff; --danger: #d92d20; --warn: #b54708; --ok: #067647; --blue: #1570ef;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  input[type=text], input[type=date], select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; color: var(--ink); background: #fff;
+  }
+  input:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--brand) 35%, transparent); border-color: var(--brand); }
+  .field { margin-bottom: 14px; }
+  .route { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; }
+  .swap { border: 1px solid var(--line); background: #fff; border-radius: 8px; height: 42px; width: 42px; cursor: pointer; font-size: 18px; color: var(--muted); }
+  .swap:hover { color: var(--brand); border-color: var(--brand); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 9px 14px; border: 1px solid var(--line);
+          border-radius: 8px; cursor: pointer; color: var(--ink); font-size: 14px; background: #fff; user-select: none; }
+  .chip:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, #fff); }
+  .chip input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  details { margin: 6px 0 16px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  details .field { margin-top: 12px; }
+  .pax { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .pax .field { margin-top: 12px; margin-bottom: 0; }
+  .pax .wide { grid-column: 1 / -1; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); margin: 0 0 16px; }
+  .check input { width: 16px; height: 16px; }
+  .btns { display: flex; gap: 10px; }
+  button.primary, button.stop { flex: 1; padding: 11px 14px; border: 0; border-radius: 8px; font-family: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+  button.primary { background: var(--brand); color: var(--brand-ink); }
+  button.stop { background: #fff; color: var(--danger); border: 1px solid #fecdca; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.load { width: 100%; padding: 9px 12px; border: 1px dashed var(--brand); background: #fff; color: var(--brand);
+                border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+  .trains { display: grid; gap: 6px; margin-top: 8px; }
+  .trains:empty { display: none; }
+  .trains.off { opacity: .45; pointer-events: none; }
+  .train { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; margin: 0; padding: 8px 10px;
+           border: 1px solid var(--line); border-radius: 8px; cursor: pointer; color: var(--ink); font-size: 13.5px; }
+  .train:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, #fff); }
+  .train:has(input:disabled) { cursor: not-allowed; color: var(--muted); background: #f9fafb; }
+  .train input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+  .train b { font-size: 15px; }
+  .train small { grid-column: 2 / 4; color: var(--muted); font-size: 12px; }
+  .train .tag { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: #f2f4f7; color: var(--muted); white-space: nowrap; }
+  .train .tag.free { background: #ecfdf3; color: var(--ok); }
+  .train .prio { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--brand);
+                 color: #fff; font-size: 11px; font-weight: 700; margin-left: 6px; vertical-align: 1px; }
+  .check.any { margin: 10px 0 0; }
+  .err { color: var(--danger); font-size: 13px; min-height: 18px; margin-top: 10px; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .status { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 14px; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-weight: 600; font-size: 13px; background: #f2f4f7; color: var(--muted); }
+  .badge i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .badge.running { background: #eff8ff; color: var(--blue); }
+  .badge.running i { animation: pulse 1.2s infinite; }
+  .badge.login { background: #fffaeb; color: var(--warn); }
+  .badge.booked, .badge.dry_ok { background: #ecfdf3; color: var(--ok); }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .alert { display: none; padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+  .alert.show { display: block; }
+  .alert.login { background: #fffaeb; color: var(--warn); border: 1px solid #fedf89; }
+  .alert.booked { background: #ecfdf3; color: var(--ok); border: 1px solid #abefc6; }
+  pre { margin: 0; background: #0f1728; color: #d0d5dd; border-radius: 8px; padding: 12px; height: 430px; overflow: auto; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+  pre .w { color: #fdb022; } pre .e { color: #f97066; } pre .g { color: #47cd89; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚆 Poyezd bileti kuzatuvchi</h1>
+  <p class="sub">Joy chiqishi bilan avtomatik bron qiladi. To'lovni o'zingiz qilasiz.</p>
+
+  <div class="grid">
+    <form class="card" id="form" autocomplete="off">
+      <div class="route field">
+        <div>
+          <label for="from">Qayerdan</label>
+          <input type="text" id="from" list="stations" value="{{ d['from'] }}" required>
+        </div>
+        <button type="button" class="swap" id="swap" title="Almashtirish">⇄</button>
+        <div>
+          <label for="to">Qayerga</label>
+          <input type="text" id="to" list="stations" value="{{ d['to'] }}" required>
+        </div>
+      </div>
+      <datalist id="stations">{% for s in stations %}<option value="{{ s }}">{% endfor %}</datalist>
+
+      <div class="field">
+        <label for="date">Jo'nash sanasi</label>
+        <input type="date" id="date" min="{{ today }}" value="{{ d['date'] if d['date'] >= today else '' }}" required>
+      </div>
+
+      <div class="field">
+        <label for="passenger">Ism Familiya (saqlangan yo'lovchilardagi kabi)</label>
+        <input type="text" id="passenger" value="{{ d['passenger'] }}" placeholder="Jahongir Jumaniyozov">
+      </div>
+
+      <details id="paxBox" {{ 'open' if d['pax'] }}>
+        <summary>Yo'lovchi ma'lumotlari (saqlangan yo'lovchilarda bo'lmasa)</summary>
+        <div class="pax">
+          <div class="field"><label for="pax_lastname">Familiya</label>
+            <input type="text" id="pax_lastname" value="{{ d['pax'].get('lastname', '') }}" autocomplete="off"></div>
+          <div class="field"><label for="pax_firstname">Ism</label>
+            <input type="text" id="pax_firstname" value="{{ d['pax'].get('firstname', '') }}" autocomplete="off"></div>
+          <div class="field"><label for="pax_midname">Sharif (ixtiyoriy)</label>
+            <input type="text" id="pax_midname" value="{{ d['pax'].get('midname', '') }}" autocomplete="off"></div>
+          <div class="field"><label for="pax_birth">Tug'ilgan sana</label>
+            <input type="date" id="pax_birth" max="{{ today }}" value="{{ d['pax'].get('birth_date', '') }}"></div>
+          <div class="field"><label>Jins</label>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="pax_gender" value="erkak" {{ 'checked' if d['pax'].get('gender') == 'erkak' }}> Erkak</label>
+              <label class="chip"><input type="radio" name="pax_gender" value="ayol" {{ 'checked' if d['pax'].get('gender') == 'ayol' }}> Ayol</label>
+            </div></div>
+          <div class="field"><label for="pax_doc">Pasport seriya va raqami</label>
+            <input type="text" id="pax_doc" value="{{ d['pax'].get('doc', '') }}" placeholder="AA1234567" maxlength="12" autocomplete="off" style="text-transform: uppercase"></div>
+        </div>
+        <div class="hint">Hujjat turi: O'zbekiston passporti, davlat: O'zbekiston. Ma'lumot faqat shu kompyuterda
+          (passenger.json) saqlanadi. Bot avval saqlangan yo'lovchilardan qidiradi, topilmasa formani shular bilan to'ldiradi.
+          Hamma maydonni bo'shatsangiz, saqlangan ma'lumot o'chiriladi.</div>
+      </details>
+
+      <div class="field">
+        <label>Vagon turi</label>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="car_types" value="PLASKARTLI" {{ 'checked' if 'PLASKARTLI' in d['car_types'] }}> Plaskartli</label>
+          <label class="chip"><input type="checkbox" name="car_types" value="KUPE" {{ 'checked' if 'KUPE' in d['car_types'] }}> Kupe</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>O'rin</label>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="berths" value="pastki" {{ 'checked' if 'pastki' in d['berths'] }}> Pastki</label>
+          <label class="chip"><input type="checkbox" name="berths" value="tepa" {{ 'checked' if 'tepa' in d['berths'] }}> Tepa</label>
+        </div>
+        <div class="hint">Tartib: avval Plaskartli, keyin Kupe. Belgilangan o'rin afzal, u topilmasa boshqasi ham olinadi.</div>
+      </div>
+
+      <div class="field">
+        <label>Reys</label>
+        <button type="button" class="load" id="loadTrains">Reyslarni yuklash</button>
+        <div class="trains" id="trains"></div>
+        <label class="check any"><input type="checkbox" id="anyTrain"> Istalgan reys (keyin qo'shilganlar ham)</label>
+        <div class="hint" id="trainsHint">Yo'nalish va sanani tanlab, reyslarni yuklang. Yuklanmasa, pastdagi vaqtlar ishlatiladi.</div>
+      </div>
+
+      <details id="manual">
+        <summary>Qo'shimcha sozlamalar</summary>
+        <div class="field">
+          <label for="times">Jo'nash vaqtlari qo'lda (vergul bilan, birinchisi ustuvor)</label>
+          <input type="text" id="times" value="{{ d['times'] }}" placeholder="21:45, 00:20">
+        </div>
+      </details>
+
+      <label class="check"><input type="checkbox" id="dry_run"> Sinov rejimi (band qilish tugmasi bosilmaydi)</label>
+
+      <div class="btns">
+        <button type="submit" class="primary" id="start">Boshlash</button>
+        <button type="button" class="stop" id="stop" disabled>To'xtatish</button>
+      </div>
+      <div class="err" id="err"></div>
+      <div class="note">
+        Bot shu Chrome'da yangi tab ochadi ("Bilet bot ulagichi" kengaytmasi o'rnatilgan bo'lsa; aks holda alohida oyna). Kirish so'ralsa, o'sha tabda qo'lda kiring.
+        Bron bo'lgach Telegramga xabar keladi va brauzer ochiq qoladi. "Tasdiqlash" va to'lovni o'zingiz bajarasiz.
+      </div>
+    </form>
+
+    <section class="card">
+      <div class="alert login" id="alertLogin">🔐 Ochilgan Chrome oynasida tizimga qo'lda kiring. Bot kutib turibdi.</div>
+      <div class="alert login" id="alertExt">ℹ️ Bot hozir boshqa joyda (terminalda) ishlayapti. Bu yerdan boshlash uchun avval uni to'xtating.</div>
+      <div class="alert booked" id="alertBooked">✅ Joy band qilindi! Chrome oynasida to'lovni tez qiling.</div>
+      <div class="status">
+        <span class="badge" id="badge"><i></i><span id="badgeText">Kutish</span></span>
+        <span class="meta" id="meta"></span>
+      </div>
+      <pre id="log">Bot hali ishga tushirilmagan.</pre>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const checked = name => [...document.querySelectorAll(`input[name=${name}]:checked`)].map(i => i.value);
+const TYPE_LABEL = { PLASKARTLI: "Plaskartli", KUPE: "Kupe" };
+const LABELS = { idle: "Kutish", running: "Kuzatilmoqda", login: "Kirish kutilmoqda", booked: "Band qilindi",
+                 dry_ok: "Sinov muvaffaqiyatli", stopped: "To'xtatilgan" };
+
+$("swap").onclick = () => { const a = $("from").value; $("from").value = $("to").value; $("to").value = a; clearTrains(); };
+
+// ---- reys tanlash: belgilash tartibi = ustuvorlik
+let picked = [];          // ["21:45", "00:20"]
+let trainsLoaded = false;
+function clearTrains() {
+  picked = []; trainsLoaded = false; $("trains").innerHTML = "";
+  $("trainsHint").textContent = "Yo'nalish va sanani tanlab, reyslarni yuklang. Yuklanmasa, pastdagi vaqtlar ishlatiladi.";
+}
+["from", "to", "date"].forEach(id => $(id).addEventListener("change", clearTrains));
+function renderPrio() {
+  document.querySelectorAll("#trains input").forEach(i => {
+    const n = picked.indexOf(i.value);
+    i.closest("label").querySelector(".prio")?.remove();
+    if (n >= 0) i.closest("label").querySelector("b").insertAdjacentHTML("beforeend", `<span class="prio">${n + 1}</span>`);
+  });
+}
+$("anyTrain").onchange = () => $("trains").classList.toggle("off", $("anyTrain").checked);
+$("loadTrains").onclick = async () => {
+  const btn = $("loadTrains");
+  $("err").textContent = "";
+  btn.disabled = true; btn.textContent = "Yuklanmoqda… (Chrome ochiladi; kirish so'ralsa, o'sha oynada kiring)";
+  try {
+    const r = await fetch("/api/trains", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from: $("from").value, to: $("to").value, date: $("date").value }) });
+    const j = await r.json();
+    if (!j.ok) { $("err").textContent = j.error; return; }
+    const prev = $("times").value.match(/\d{1,2}:\d{2}/g) || [];
+    const times = new Set(j.trains.map(t => t.time));
+    picked = prev.map(t => t.padStart(5, "0")).filter(t => times.has(t));
+    trainsLoaded = true;
+    $("trains").innerHTML = j.trains.map(t => {
+      const off = t.sleeper === false;
+      const tag = off ? `<span class="tag">hozir Plaskart/Kupe yo'q</span>`
+                : t.available ? `<span class="tag free">joy bor</span>` : `<span class="tag">joy yo'q</span>`;
+      return `<label class="train"><input type="checkbox" value="${esc(t.time)}" ${picked.includes(t.time) ? "checked" : ""}>` +
+             `<span><b>${esc(t.time)}</b> · ${esc(t.number)}</span>${tag}<small>${esc(t.route || "")}</small></label>`;
+    }).join("") || "";
+    $("trainsHint").textContent = j.trains.length
+      ? "Belgilash tartibi = ustuvorlik (1 — birinchi). Yangi reys qo'shilsa, qayta yuklang yoki 'Istalgan reys'ni belgilang."
+      : "Reys topilmadi. Yo'nalish va sanani tekshiring.";
+    document.querySelectorAll("#trains input").forEach(i => i.onchange = () => {
+      picked = picked.filter(v => v !== i.value);
+      if (i.checked) picked.push(i.value);
+      renderPrio();
+    });
+    renderPrio();
+  } catch (e) { $("err").textContent = "Server bilan aloqa yo'q"; }
+  finally { btn.disabled = false; btn.textContent = "Reyslarni yuklash"; }
+};
+function selectedTimes() {
+  if ($("anyTrain").checked) return "*";
+  if (trainsLoaded) return picked.join(",");
+  return $("times").value;
+}
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("err").textContent = "";
+  const body = { from: $("from").value, to: $("to").value, date: $("date").value, passenger: $("passenger").value,
+                 times: selectedTimes(), dry_run: $("dry_run").checked,
+                 car_types: checked("car_types"), berths: checked("berths"),
+                 pax: { lastname: $("pax_lastname").value, firstname: $("pax_firstname").value,
+                        midname: $("pax_midname").value, birth_date: $("pax_birth").value,
+                        gender: (document.querySelector("input[name=pax_gender]:checked") || {}).value || "",
+                        doc: $("pax_doc").value } };
+  $("start").disabled = true;
+  try {
+    const r = await fetch("/api/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) { $("err").textContent = j.error; $("start").disabled = false; }
+  } catch (err) { $("err").textContent = "Server bilan aloqa yo'q"; $("start").disabled = false; }
+  poll();
+};
+
+$("stop").onclick = async () => {
+  $("stop").disabled = true;
+  await fetch("/api/stop", { method: "POST" });
+  poll();
+};
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function colorize(line) {
+  const t = esc(line);
+  if (/\[(ERROR|WARNING)\]|Xatolik|Traceback/.test(line)) return `<span class="${/ERROR|Traceback/.test(line) ? "e" : "w"}">${t}</span>`;
+  if (/JOY BOR|BAND QILINDI|muvaffaqiyatli|Tanlandi/.test(line)) return `<span class="g">${t}</span>`;
+  return t;
+}
+
+let lastLen = -1;
+async function poll() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    $("badge").className = "badge " + s.state;
+    $("badgeText").textContent = LABELS[s.state] || s.state;
+    $("start").disabled = s.running;
+    $("stop").disabled = !s.running;
+    $("alertLogin").classList.toggle("show", s.state === "login");
+    $("alertBooked").classList.toggle("show", s.state === "booked");
+    $("alertExt").classList.toggle("show", !!s.external);
+    const p = s.params || {};
+    $("meta").innerHTML = s.started_at
+      ? `<b>${esc(p.from || "")} → ${esc(p.to || "")}</b> · ${esc(p.date || "")} · ${p.times === "*" ? "istalgan reys" : esc((p.times || "").replaceAll(",", ", "))}` +
+        ` · ${(p.car_types || []).map(c => TYPE_LABEL[c] || c).join("/")}, ${(p.berths || []).join("/")} afzal` +
+        ` · boshlangan ${s.started_at}` + (s.checks ? ` · tekshiruvlar: <b>${s.checks}</b>` : "") + (p.dry_run ? " · sinov" : "")
+      : "";
+    if (s.log.length && (s.log.length !== lastLen || s.running)) {
+      const pre = $("log");
+      const atBottom = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+      pre.innerHTML = s.log.map(colorize).join("\n");
+      if (atBottom) pre.scrollTop = pre.scrollHeight;
+      lastLen = s.log.length;
+    }
+  } catch (e) { /* server o'chgan bo'lishi mumkin */ }
+}
+poll();
+setInterval(poll, 1500);
+</script>
+</body>
+</html>

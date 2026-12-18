@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Bilet bot ulagichi",
+  "version": "1.0",
+  "description": "Bilet botiga shu Chrome'da yangi tab ochib, uni boshqarishga ruxsat beradi (faqat 127.0.0.1 dagi bot bilan).",
+  "minimum_chrome_version": "125",
+  "permissions": ["debugger", "tabs", "offscreen", "alarms"],
+  "background": { "service_worker": "background.js" }
+}

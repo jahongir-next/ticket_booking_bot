@@ -1,0 +1,19 @@
+# Nusxa oling: cp config.example.yaml config.yaml
+
+from: "Toshkent"            # aynan "Toshkent" (Toshkent Shimoliy EMAS)
+to: "Urganch"
+date: "2026-12-30"          # YYYY-MM-DD
+target_times: ["21:45", "00:20"]   # "Ketish HH:MM"; tartib = ustuvorlik
+car_types: ["PLASKARTLI"]   # PLASKARTLI va/yoki KUPE; tartib doim Plaskart -> Kupe
+berths: ["pastki"]          # afzal o'rin: pastki (toq raqam) va/yoki tepa (juft); topilmasa boshqasi ham olinadi
+passenger_name: "Jahongir Jumaniyozov"   # saqlangan yo'lovchilar ro'yxatidagi nom
+
+poll_interval: 5            # so'rovlar orasi (boshidan boshigacha), soniya, minimal 3 (sayt ~20 so'rov/min da HTTP 429 beradi)
+poll_jitter: 2              # har tekshiruvga 0..jitter soniya tasodifiy qo'shimcha
+max_per_minute: 10          # trains/list so'rovlari: 1 daqiqada ko'pi bilan
+max_per_5min: 45            # 5 daqiqada ko'pi bilan (429 dan keyin 30 daqiqa ikki baravar kam)
+confirm_timeout: 90         # tasdiqlash sahifasini kutish (soniya)
+
+# Bo'sh qoldirsangiz .env faylidan olinadi (tavsiya etiladi)
+telegram_bot_token: ""
+telegram_chat_id: ""

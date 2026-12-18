@@ -9,6 +9,8 @@ o'rinni (bo'lmasa istalgan bo'sh o'rinni) tanlaydi va saqlangan yo'lovchini belg
 
 ## 1. O'rnatish (Ubuntu)
 
+> Mac'da ishlatish uchun: [docs/MAC.md](docs/MAC.md)
+
 ```bash
 cd ~/Projects/Python/ticket_order
 python3 -m venv .venv
